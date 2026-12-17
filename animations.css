@@ -1,0 +1,100 @@
+/* animations.css: loads after style.css, so these rules override it */
+
+/* ---------- Photo backdrop (fixed, fades with a linear gradient) ---------- */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  /* top layer: gradient fading the page color over the photo; bottom layer: the photo */
+  background:
+    linear-gradient(90deg, var(--bg) 0%, var(--bg) 35%, rgba(238, 242, 241, 0) 75%),
+    url("images/irfanmv.png") right top / auto 100vh no-repeat;
+}
+
+/* A second layer that gets more opaque as you scroll (script.js sets --fade from 0 to 1) */
+.backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(238, 242, 241, 0.2), var(--bg) 100%);
+  opacity: var(--fade, 0);
+}
+
+/* Glass header so the photo shows through */
+.site-header {
+  background: rgba(255, 255, 255, 0.75);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+/* Hero fills the first screen, text on the left over the faded part of the photo */
+.hero {
+  min-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 40px;
+}
+
+.hero h1,
+.hero .lead { max-width: 14em; }
+.hero .lead { max-width: 30em; }
+
+/* ---------- Page-load sequence (the one big moment) ---------- */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.hero h1, .hero .lead, .hero .actions {
+  opacity: 0;
+  animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+.hero .lead    { animation-delay: 0.2s; }
+.hero .actions { animation-delay: 0.4s; }
+
+/* Photo eases in once */
+@keyframes photo-in {
+  from { opacity: 0; transform: scale(1.04); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.backdrop { animation: photo-in 1.4s ease-out both; }
+
+/* ---------- Scroll reveal (script.js adds .reveal, then .in-view) ---------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.in-view { opacity: 1; transform: none; }
+
+/* ---------- Responds to the person's actions ---------- */
+.btn { transition: background 0.2s, color 0.2s, transform 0.2s; }
+.btn:hover { transform: translateY(-2px); }
+
+.project { transition: border-left-width 0.2s, transform 0.25s, box-shadow 0.25s; }
+.project:hover {
+  border-left-width: 10px;
+  transform: translateX(4px);
+  box-shadow: 0 6px 18px rgba(20, 35, 43, 0.12);
+}
+
+.skills h3 { background: linear-gradient(var(--amber), var(--amber)) 0 100% / 0 3px no-repeat; border-bottom: 0; padding-bottom: 8px; transition: background-size 0.8s ease 0.2s; }
+.skills > .in-view h3 { background-size: 100% 3px; }
+
+/* ---------- Mobile: photo sits behind everything, so soften it ---------- */
+@media (max-width: 700px) {
+  .backdrop {
+    background:
+      linear-gradient(180deg, rgba(238, 242, 241, 0.35), var(--bg) 85%),
+      url("images/irfanmv.png") center top / cover no-repeat;
+  }
+  .hero { min-height: 80vh; }
+}
+
+/* ---------- Respect people who turn animations off ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .hero h1, .hero .lead, .hero .actions, .backdrop { animation: none; opacity: 1; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .btn, .project { transition: none; }
+}
